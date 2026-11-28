@@ -1,4 +1,44 @@
-<div th:fragment="parent">
-  <h1>this is parent fragemnet</h1>
-  <p>This is paragraph.</p>
-</div>
+<!doctype html>
+<html
+  lang="en"
+  xmlns:th="http://www.thymeleaf.org"
+  th:fragment="parent(content,title,activeNav)"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title th:replace="${title}">Base Page</title>
+    <link
+      rel="stylesheet"
+      th:href="@{/css/output.css}"
+      href="/css/output.css"
+    />
+    <!-- Geist Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      * {
+        font-family: "Geist", sans-serif;
+      }
+    </style>
+    <!-- Prevent flash of wrong theme: apply before paint -->
+    <script>
+      (function () {
+        var t = localStorage.getItem("theme");
+        if (t === "dark" || (!t && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.classList.add("dark");
+        }
+      })();
+    </script>
+  </head>
+  <body class="bg-white text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 transition-colors duration-300">
+    <div th:replace="~{fragments/navbar :: navbar(${activeNav})}"></div>
+    <section data-th-replace="${content}"></section>
+    <script data-th-src="@{'/javascript/script.js'}"></script>
+  </body>
+</html>

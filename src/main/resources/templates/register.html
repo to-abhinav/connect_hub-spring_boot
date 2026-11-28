@@ -1,0 +1,410 @@
+<!doctype html>
+<html
+  lang="en"
+  xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{base :: parent(~{::content}, ~{::title}, null)}"
+>
+  <head>
+    <title th:fragment="title">Create account – Connect Hub</title>
+  </head>
+
+  <body>
+    <section th:fragment="content">
+      <style>
+        .auth-page {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          min-height: calc(100vh - 82px);
+          padding: 24px;
+          background-color: #f8fafc;
+          background-image: radial-gradient(
+            circle,
+            #cbd5e1 1px,
+            transparent 1px
+          );
+          background-size: 22px 22px;
+          color: #0f172a;
+        }
+        .auth-page *,
+        .auth-page *::before,
+        .auth-page *::after {
+          box-sizing: border-box;
+        }
+
+        .auth-card {
+          width: 100%;
+          max-width: 420px;
+          padding: 40px;
+          background: #fff;
+          border-radius: 16px;
+          box-shadow:
+            0 0 0 1px #e2e8f0,
+            0 20px 25px -5px rgba(203, 213, 225, 0.5),
+            0 8px 10px -6px rgba(203, 213, 225, 0.5);
+        }
+
+        .auth-title {
+          margin: 0 0 8px;
+          font-size: 30px;
+          font-weight: 600;
+          line-height: 1.2;
+          letter-spacing: -0.02em;
+        }
+        .auth-sub {
+          margin: 0 0 32px;
+          font-size: 16px;
+          line-height: 1.6;
+          color: #64748b;
+        }
+
+        .auth-field {
+          margin-bottom: 20px;
+        }
+        .auth-label {
+          display: block;
+          margin-bottom: 6px;
+          font-size: 14px;
+          font-weight: 500;
+          color: #334155;
+        }
+
+        .auth-input {
+          display: block;
+          width: 100%;
+          padding: 11px 14px;
+          border: 0;
+          border-radius: 8px;
+          background: #fff;
+          color: #0f172a;
+          font: inherit;
+          font-size: 15px;
+          box-shadow: inset 0 0 0 1px #cbd5e1;
+        }
+        .auth-input::placeholder {
+          color: #94a3b8;
+        }
+        .auth-input:focus {
+          outline: none;
+          box-shadow: inset 0 0 0 2px #4f46e5;
+        }
+        .auth-input.is-invalid {
+          box-shadow: inset 0 0 0 1px #e11d48;
+        }
+        .auth-input.is-invalid:focus {
+          box-shadow: inset 0 0 0 2px #e11d48;
+        }
+
+        .auth-hint {
+          margin: 6px 0 0;
+          font-size: 13px;
+          color: #64748b;
+        }
+        .auth-error {
+          margin: 6px 0 0;
+          font-size: 13px;
+          font-weight: 500;
+          color: #be123c;
+        }
+
+        .auth-password {
+          position: relative;
+        }
+        .auth-password .auth-input {
+          padding-right: 64px;
+        }
+        .auth-toggle {
+          position: absolute;
+          top: 0;
+          right: 0;
+          bottom: 0;
+          padding: 0 14px;
+          border: 0;
+          border-radius: 0 8px 8px 0;
+          background: none;
+          color: #64748b;
+          font: inherit;
+          font-size: 14px;
+          font-weight: 500;
+          cursor: pointer;
+        }
+        .auth-toggle:hover {
+          color: #334155;
+        }
+
+        .auth-link {
+          border-radius: 4px;
+          color: #4f46e5;
+          font-size: 14px;
+          font-weight: 500;
+          text-decoration: none;
+        }
+        .auth-link:hover {
+          color: #6366f1;
+          text-decoration: underline;
+        }
+
+        .auth-submit {
+          display: block;
+          width: 100%;
+          margin-top: 28px;
+          padding: 12px 16px;
+          border: 0;
+          border-radius: 8px;
+          background: #4f46e5;
+          color: #fff;
+          font: inherit;
+          font-size: 15px;
+          font-weight: 600;
+          cursor: pointer;
+          box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+        }
+        .auth-submit:hover {
+          background: #6366f1;
+        }
+
+        .auth-footer {
+          margin: 32px 0 0;
+          padding-top: 24px;
+          border-top: 1px solid #f1f5f9;
+          font-size: 14px;
+          color: #64748b;
+        }
+
+        .auth-toggle:focus-visible,
+        .auth-link:focus-visible,
+        .auth-submit:focus-visible {
+          outline: 2px solid #4f46e5;
+          outline-offset: 2px;
+        }
+
+        @media (max-width: 480px) {
+          .auth-page {
+            padding: 16px;
+          }
+          .auth-card {
+            padding: 28px 24px;
+          }
+        }
+
+        .dark .auth-page {
+          background-color: #09090b;
+          background-image: radial-gradient(circle, #3f3f46 1px, transparent 1px);
+          color: #fafafa;
+        }
+        .dark .auth-card {
+          background: #18181b;
+          box-shadow:
+            0 0 0 1px #27272a,
+            0 20px 25px -5px rgba(0, 0, 0, 0.4),
+            0 8px 10px -6px rgba(0, 0, 0, 0.4);
+        }
+        .dark .auth-title { color: #fafafa; }
+        .dark .auth-sub { color: #a1a1aa; }
+        .dark .auth-label { color: #d4d4d8; }
+        .dark .auth-input {
+          background: #27272a;
+          color: #fafafa;
+          box-shadow: inset 0 0 0 1px #3f3f46;
+        }
+        .dark .auth-input::placeholder { color: #71717a; }
+        .dark .auth-input:focus { box-shadow: inset 0 0 0 2px #6366f1; }
+        .dark .auth-input.is-invalid { box-shadow: inset 0 0 0 1px #e11d48; }
+        .dark .auth-input.is-invalid:focus { box-shadow: inset 0 0 0 2px #e11d48; }
+        .dark .auth-hint { color: #71717a; }
+        .dark .auth-error { color: #fda4af; }
+        .dark .auth-toggle { color: #a1a1aa; }
+        .dark .auth-toggle:hover { color: #d4d4d8; }
+        .dark .auth-link { color: #818cf8; }
+        .dark .auth-link:hover { color: #a5b4fc; }
+        .dark .auth-submit {
+          background: #6366f1;
+          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+        .dark .auth-submit:hover { background: #818cf8; }
+        .dark .auth-footer {
+          border-color: #27272a;
+          color: #a1a1aa;
+        }
+      </style>
+
+      <div class="auth-page">
+        <main class="auth-card">
+          <h1 class="auth-title">Create your account</h1>
+          <p class="auth-sub">Join Connect Hub and start connecting.</p>
+
+          <form
+            th:action="@{/register-user}"
+            th:object="${registerForm}"
+            method="post"
+          >
+            <div class="auth-field">
+              <label for="name" class="auth-label">Full name</label>
+              <input
+                type="text"
+                th:field="*{name}"
+                th:errorclass="is-invalid"
+                autocomplete="name"
+                required
+                autofocus
+                placeholder="Your full name"
+                class="auth-input"
+              />
+              <p
+                class="auth-error"
+                th:if="${#fields.hasErrors('name')}"
+                th:errors="*{name}"
+              >
+                Enter your name.
+              </p>
+            </div>
+
+            <div class="auth-field">
+              <label for="email" class="auth-label">Email</label>
+              <input
+                type="email"
+                th:field="*{email}"
+                th:errorclass="is-invalid"
+                autocomplete="email"
+                required
+                placeholder="you@example.com"
+                class="auth-input"
+              />
+              <p
+                class="auth-error"
+                th:if="${#fields.hasErrors('email')}"
+                th:errors="*{email}"
+              >
+                Enter a valid email.
+              </p>
+            </div>
+
+            <div class="auth-field">
+              <label for="password" class="auth-label">Password</label>
+              <div class="auth-password">
+                <input
+                  type="password"
+                  th:field="*{password}"
+                  th:errorclass="is-invalid"
+                  autocomplete="new-password"
+                  minlength="8"
+                  required
+                  class="auth-input"
+                />
+                <button
+                  type="button"
+                  id="toggle-password"
+                  class="auth-toggle"
+                  aria-controls="password confirm Password"
+                  aria-pressed="false"
+                >
+                  Show
+                </button>
+              </div>
+              <p
+                class="auth-error"
+                th:if="${#fields.hasErrors('password')}"
+                th:errors="*{password}"
+              >
+                Use at least 8 characters.
+              </p>
+              <p class="auth-hint" th:unless="${#fields.hasErrors('password')}">
+                At least 8 characters.
+              </p>
+            </div>
+
+            <div class="auth-field">
+              <label for="confirmPassword" class="auth-label"
+                >Confirm password</label
+              >
+              <input
+                type="password"
+                th:field="*{confirmPassword}"
+                th:errorclass="is-invalid"
+                autocomplete="new-password"
+                required
+                class="auth-input"
+              />
+              <p
+                class="auth-error"
+                th:if="${#fields.hasErrors('confirmPassword')}"
+                th:errors="*{confirmPassword}"
+              >
+                Passwords don’t match.
+              </p>
+            </div>
+            <div class="auth-field">
+              <label for="phone" class="auth-label">Phone Number</label>
+              <input
+                type="text"
+                th:field="*{phone}"
+                th:errorclass="is-invalid"
+                required
+                autofocus
+                placeholder="Valid Phone Number"
+                class="auth-input"
+              />
+              <p
+                class="auth-error"
+                th:if="${#fields.hasErrors('phone')}"
+                th:errors="*{phone}"
+              >
+                Enter your Phone Number
+              </p>
+            </div>
+
+            <div class="auth-field">
+              <label for="about" class="auth-label">About</label>
+              <textarea
+                th:field="*{about}"
+                th:errorclass="is-invalid"
+                rows="3"
+                placeholder="Tell us a little about yourself"
+                class="auth-input"
+                style="resize: vertical;"
+              ></textarea>
+              <p
+                class="auth-error"
+                th:if="${#fields.hasErrors('about')}"
+                th:errors="*{about}"
+              >
+                Enter something about yourself.
+              </p>
+            </div>
+
+            <button type="submit" class="auth-submit">Create account</button>
+          </form>
+
+          <p class="auth-footer">
+            Already have an account?
+            <a th:href="@{/login}" href="#" class="auth-link">Sign in</a>
+          </p>
+        </main>
+      </div>
+
+      <script>
+        (function () {
+          var pw = document.getElementById("password");
+          var cf = document.getElementById("confirmPassword");
+          var btn = document.getElementById("toggle-password");
+          if (!pw || !cf || !btn) return;
+
+          btn.addEventListener("click", function () {
+            var show = pw.type === "password";
+            pw.type = cf.type = show ? "text" : "password";
+            btn.textContent = show ? "Hide" : "Show";
+            btn.setAttribute("aria-pressed", String(show));
+          });
+
+          function checkMatch() {
+            cf.setCustomValidity(
+              cf.value && cf.value !== pw.value ? "Passwords don’t match." : "",
+            );
+          }
+          pw.addEventListener("input", checkMatch);
+          cf.addEventListener("input", checkMatch);
+        })();
+      </script>
+    </section>
+  </body>
+</html>
