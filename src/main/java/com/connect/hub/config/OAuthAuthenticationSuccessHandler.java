@@ -84,11 +84,22 @@ public class OAuthAuthenticationSuccessHandler implements AuthenticationSuccessH
                 logger.info("{}->{}", key, value);
             });
 
+            String email = oauth2user.getAttribute("email");
+            if (email == null) {
+                email = oauth2user.getAttribute("login") + "@github.com";
+            }
+
+            String name = oauth2user.getAttribute("name");
+            if (name == null) {
+                name = oauth2user.getAttribute("login");
+            }
+
+            String avatarUrl = oauth2user.getAttribute("avatar_url");
+
             User newUser = new User();
-            newUser.setEmail(oauth2user.getAttribute("email").toString());
-            newUser.setName(oauth2user.getAttribute("name").toString());
-            newUser.setProfilePic(oauth2user.getAttribute("avatar_url").toString());
-            newUser.setPassword(clientId);
+            newUser.setEmail(email);
+            newUser.setName(name);
+            newUser.setProfilePic(avatarUrl);
             newUser.setPassword("Password");
             newUser.setProvider(Provider.GITHUB);
             newUser.setUserId(UUID.randomUUID().toString());
@@ -97,7 +108,6 @@ public class OAuthAuthenticationSuccessHandler implements AuthenticationSuccessH
             newUser.setRoleList(List.of(AppConstants.USER_ROLE));
             newUser.setAbout("User created using githube provider");
 
-            String email = oauth2user.getAttribute("email").toString();
             User user2 = userRepo.findByEmail(email).orElse(null);
             if (user2 == null) {
                 userRepo.save(newUser);

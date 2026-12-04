@@ -19,6 +19,7 @@ public class GetEmailHelper {
                 oauth2user.getAttributes().forEach((key, val) -> {
                     System.out.println("* " + key + " -> " + val);
                 });
+                return oauth2user.getAttribute("email");
             }
             // if github
             else if (clientId.equalsIgnoreCase("github")) {
@@ -28,6 +29,8 @@ public class GetEmailHelper {
                 });
                 System.out.println("user******" + oauth2user);
                 System.out.println("getting email from github client-->" + clientId);
+                String email = oauth2user.getAttribute("email");
+                return email != null ? email : oauth2user.getAttribute("login") + "@github.com";
             }
 
         } else {
