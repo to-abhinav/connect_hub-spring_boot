@@ -8,6 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.core.user.DefaultOAuth2User;
 import org.springframework.security.web.DefaultRedirectStrategy;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
@@ -34,37 +35,75 @@ public class OAuthAuthenticationSuccessHandler implements AuthenticationSuccessH
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
             Authentication authentication) throws IOException, ServletException {
         logger.info("OAuthAuthenticationSuccessHandler");
-        DefaultOAuth2User user = (DefaultOAuth2User) authentication.getPrincipal();
 
-        logger.info(user.getName());
-        user.getAttributes().forEach((key, value) -> {
-            logger.info("{}=>{}", key, value);
-        });
+        var oAuth2AuthenticationToken = (OAuth2AuthenticationToken) authentication;
 
-        logger.info(user.getAuthorities().toString());
+        String clientId = oAuth2AuthenticationToken.getAuthorizedClientRegistrationId();
 
-        String email = user.getAttribute("email").toString();
-        String name = user.getAttribute("name").toString();
-        String picture = user.getAttribute("picture").toString();
-        // create user and save in database
+        System.out.println("sout:" + clientId);
+        logger.info(clientId);
 
-        User newUser = new User();
-        newUser.setEmail(email);
-        newUser.setName(name);
-        newUser.setProfilePic(picture);
-        newUser.setPassword("Password");
-        newUser.setUserId(UUID.randomUUID().toString());
-        newUser.setProvider(Provider.GOOGLE);
-        newUser.setEnabled(true);
-        newUser.setEmailVerified(true);
-        newUser.setProviderUserId(user.getName());
-        newUser.setRoleList(List.of(AppConstants.USER_ROLE));
-        newUser.setAbout("User created using google provider");
+        var oauth2user = (DefaultOAuth2User) authentication.getPrincipal();
+        // login with google
+        if (clientId.equalsIgnoreCase("google")) {
 
-        User user2 =userRepo.findByEmail(email).orElse(null);
-        if(user2==null){
-            userRepo.save(newUser);
-            logger.info("User saved: "+email);
+            logger.info(oauth2user.getName());
+            oauth2user.getAttributes().forEach((key, value) -> {
+                logger.info("{}=>{}", key, value);
+            });
+
+            logger.info(oauth2user.getAuthorities().toString());
+
+            String email = oauth2user.getAttribute("email").toString();
+            String name = oauth2user.getAttribute("name").toString();
+            String picture = oauth2user.getAttribute("picture").toString();
+            // create user and save in database
+
+            User newUser = new User();
+            newUser.setEmail(email);
+            newUser.setName(name);
+            newUser.setProfilePic(picture);
+            newUser.setPassword("Password");
+            newUser.setUserId(UUID.randomUUID().toString());
+            newUser.setProvider(Provider.GOOGLE);
+            newUser.setEnabled(true);
+            newUser.setEmailVerified(true);
+            newUser.setProviderUserId(oauth2user.getName());
+            newUser.setRoleList(List.of(AppConstants.USER_ROLE));
+            newUser.setAbout("User created using google provider");
+
+            User user2 = userRepo.findByEmail(email).orElse(null);
+            if (user2 == null) {
+                userRepo.save(newUser);
+                logger.info("User saved: " + email);
+            }
+        }
+        // hadle with github
+        else if (clientId.equalsIgnoreCase("github")) {
+            oauth2user.getAttributes().forEach((key, value) -> {
+                logger.info("{}->{}", key, value);
+            });
+
+            User newUser = new User();
+            newUser.setEmail(oauth2user.getAttribute("email").toString());
+            newUser.setName(oauth2user.getAttribute("name").toString());
+            newUser.setProfilePic(oauth2user.getAttribute("avatar_url").toString());
+            newUser.setPassword(clientId);
+            newUser.setPassword("Password");
+            newUser.setProvider(Provider.GITHUB);
+            newUser.setUserId(UUID.randomUUID().toString());
+            newUser.setEnabled(true);
+            newUser.setEmailVerified(true);
+            newUser.setRoleList(List.of(AppConstants.USER_ROLE));
+            newUser.setAbout("User created using githube provider");
+
+            String email = oauth2user.getAttribute("email").toString();
+            User user2 = userRepo.findByEmail(email).orElse(null);
+            if (user2 == null) {
+                userRepo.save(newUser);
+                logger.info("User saved: " + email);
+            }
+
         }
 
         new DefaultRedirectStrategy().sendRedirect(request, response, "/user/dashboard");
