@@ -17,7 +17,6 @@ import jakarta.validation.Valid;
 
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 public class PageController {
@@ -29,7 +28,7 @@ public class PageController {
     }
 
     @GetMapping("/")
-    public String homeRequest(@RequestParam String param) {
+    public String homeRequest() {
         return "redirect:/home";
     }
 
@@ -78,7 +77,7 @@ public class PageController {
             HttpSession session) {
         System.out.println("Processing registration");
 
-        // If validation errors exist, return to the form (field errors will display)
+        //to dispalay error
         if (bindingResult.hasErrors()) {
             return "register";
         }
