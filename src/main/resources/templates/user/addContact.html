@@ -1,0 +1,758 @@
+<!doctype html>
+<html
+        lang="en"
+        xmlns:th="http://www.thymeleaf.org"
+        th:replace="~{base :: parent(~{::content}, ~{::title}, 'Add Contact')}"
+>
+<head>
+  <title th:fragment="title">Add Contact</title>
+</head>
+
+<body>
+<section th:fragment="content">
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap");
+
+    [data-contact-form],
+    [data-contact-form] *,
+    [data-contact-card] h1,
+    [data-contact-card] p {
+      font-family: "Geist", sans-serif;
+    }
+
+    /* ---------- Invalid state ---------- */
+    [data-contact-form] .is-invalid,
+    [data-contact-form] .is-invalid:hover,
+    [data-contact-form] .is-invalid:focus {
+      --tw-ring-color: #ef4444 !important;
+    }
+    [data-contact-form] .is-invalid:focus {
+      box-shadow: 0 0 0 4px rgb(239 68 68 / 0.15);
+    }
+    /* Tint the leading icon red when its input is invalid */
+    [data-contact-form] .field-wrap:has(.is-invalid) > .field-icon {
+      color: #ef4444;
+    }
+
+    /* ---------- Soft focus glow on valid fields ---------- */
+    [data-contact-form] .field-wrap input:not(.is-invalid):focus,
+    [data-contact-form] textarea:not(.is-invalid):focus {
+      box-shadow: 0 0 0 4px rgb(99 102 241 / 0.15);
+    }
+
+    /* ---------- Error message entrance (answers a validation failure) ---------- */
+    @keyframes cf-error-in {
+      from {
+        opacity: 0;
+        transform: translateY(-3px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    [data-contact-form] .field-error,
+    [data-contact-form] .error-summary {
+      animation: cf-error-in 0.25s ease-out both;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      [data-contact-form] .field-error,
+      [data-contact-form] .error-summary {
+        animation: none;
+      }
+    }
+  </style>
+
+  <div
+          class="flex min-h-screen items-start justify-center bg-slate-50 dark:bg-zinc-950 bg-[radial-gradient(circle,#cbd5e1_1px,transparent_1px)] dark:bg-[radial-gradient(circle,#3f3f46_1px,transparent_1px)] px-4 pt-28 pb-12 sm:px-6 text-slate-900 dark:text-zinc-100 antialiased [background-size:22px_22px] transition-colors duration-300"
+  >
+    <main
+            data-contact-card
+            class="w-full max-w-2xl overflow-hidden rounded-3xl bg-white dark:bg-zinc-900 shadow-2xl shadow-indigo-900/10 dark:shadow-black/40 ring-1 ring-slate-200 dark:ring-zinc-800 transition-colors duration-300"
+    >
+      <!-- Cover -->
+      <header
+              class="relative h-36 bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 px-6 pt-7 sm:h-40 sm:px-10"
+      >
+        <div
+                class="absolute inset-0 opacity-30 bg-[radial-gradient(circle,rgba(255,255,255,0.7)_1px,transparent_1px)] [background-size:18px_18px]"
+                aria-hidden="true"
+        ></div>
+        <div
+                class="absolute -right-10 -top-12 h-44 w-44 rounded-full bg-white/10 blur-2xl"
+                aria-hidden="true"
+        ></div>
+
+        <div class="relative">
+          <h1
+                  class="text-2xl font-semibold tracking-tight text-white sm:text-3xl"
+          >
+            Add contact
+          </h1>
+          <p class="mt-1.5 text-sm text-indigo-100">
+            Save someone to your Connect Hub.
+          </p>
+        </div>
+      </header>
+
+      <div class="px-6 pb-8 sm:px-10 sm:pb-10">
+        <div
+                class="mt-4"
+                data-th-replace="~{fragments/message :: message-box}"
+        ></div>
+
+        <form
+                data-contact-form
+                data-th-action="@{/user/contacts/add}"
+                data-th-object="${contactForm}"
+                method="post"
+                enctype="multipart/form-data"
+                novalidate
+                class="flex flex-col gap-7"
+        >
+          <!-- Error summary -->
+          <div
+                  data-th-if="${#fields.hasErrors('*')}"
+                  role="alert"
+                  aria-live="assertive"
+                  class="error-summary mt-6 flex gap-3 rounded-2xl bg-red-50 dark:bg-red-500/10 p-4 ring-1 ring-inset ring-red-200 dark:ring-red-500/30"
+          >
+                <span
+                        class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-red-100 dark:bg-red-500/20 text-red-600 dark:text-red-400"
+                >
+                  <svg
+                          class="h-4 w-4"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2.2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 8v4" />
+                    <path d="M12 16h.01" />
+                  </svg>
+                </span>
+            <div class="min-w-0">
+              <p
+                      class="text-sm font-semibold text-red-800 dark:text-red-300"
+                      data-th-text="${#fields.errors('*').size() == 1} ? 'There is 1 problem with your contact' : 'There are ' + ${#fields.errors('*').size()} + ' problems with your contact'"
+              >
+                There are 2 problems with your contact
+              </p>
+              <ul
+                      class="mt-1.5 list-disc space-y-0.5 pl-4 text-sm text-red-700 dark:text-red-300/90 marker:text-red-400"
+              >
+                <li
+                        data-th-each="err : ${#fields.detailedErrors()}"
+                        data-th-text="${err.message}"
+                >
+                  Name is required
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Avatar -->
+          <div class="-mt-14 flex items-end gap-5 sm:-mt-16">
+                <span
+                        class="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-violet-400 to-indigo-600 text-4xl font-semibold text-white shadow-xl shadow-indigo-900/20 ring-4 ring-white dark:ring-zinc-900 sm:h-28 sm:w-28"
+                >
+                  <svg
+                          data-avatar-default
+                          class="h-full w-full translate-y-2 text-white/90"
+                          viewBox="0 0 24 24"
+                          fill="currentColor"
+                          aria-hidden="true"
+                  >
+                    <circle cx="12" cy="8.5" r="4.25" />
+                    <path
+                            d="M3.5 22c0-4.7 3.8-8.5 8.5-8.5s8.5 3.8 8.5 8.5v1h-17v-1Z"
+                    />
+                  </svg>
+                  <img
+                          data-avatar-img
+                          alt="Profile picture preview"
+                          class="absolute inset-0 hidden h-full w-full object-cover"
+                  />
+                </span>
+
+            <div class="min-w-0 pb-1">
+              <p
+                      class="text-sm font-medium text-zinc-800 dark:text-zinc-100"
+              >
+                Profile picture
+              </p>
+              <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                PNG or JPG, up to 2 MB.
+              </p>
+              <label
+                      for="profilePicture"
+                      class="mt-2.5 inline-flex cursor-pointer items-center gap-2 rounded-full bg-zinc-900 dark:bg-white px-4 py-1.5 text-xs font-medium text-white dark:text-zinc-900 transition-colors hover:bg-zinc-700 dark:hover:bg-zinc-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-indigo-500 has-[:focus-visible]:ring-offset-2 dark:has-[:focus-visible]:ring-offset-zinc-900"
+              >
+                <svg
+                        class="h-3.5 w-3.5"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                >
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <path d="m17 8-5-5-5 5" />
+                  <path d="M12 3v12" />
+                </svg>
+                Upload photo
+                <input
+                        data-avatar-input
+                        type="file"
+                        data-th-field="*{profilePicture}"
+                        accept="image/png,image/jpeg"
+                        class="sr-only"
+                />
+              </label>
+            </div>
+          </div>
+          <p
+                  data-th-if="${#fields.hasErrors('profilePicture')}"
+                  class="field-error -mt-4 flex items-start gap-1.5 text-xs font-medium text-red-600 dark:text-red-400"
+          >
+            <svg
+                    class="mt-px h-3.5 w-3.5 shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 8v4" />
+              <path d="M12 16h.01" />
+            </svg>
+            <span data-th-errors="*{profilePicture}"></span>
+          </p>
+
+          <!-- Name -->
+          <div>
+            <label
+                    for="name"
+                    class="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+            >Name <span class="text-red-500">*</span></label
+            >
+            <div class="field-wrap relative">
+                  <span
+                          class="field-icon pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-zinc-400 dark:text-zinc-500 transition-colors"
+                  >
+                    <svg
+                            class="h-4 w-4"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                    >
+                      <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                      <circle cx="12" cy="7" r="4" />
+                    </svg>
+                  </span>
+              <input
+                      data-name-input
+                      type="text"
+                      data-th-field="*{name}"
+                      data-th-errorclass="is-invalid"
+                      data-th-attr="aria-invalid=${#fields.hasErrors('name')}"
+                      required
+                      autocomplete="off"
+                      placeholder="Abhinav Kumar"
+                      class="block w-full rounded-xl bg-white dark:bg-zinc-900 py-3 pl-11 pr-4 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 shadow-sm ring-1 ring-inset ring-zinc-200 dark:ring-zinc-700 transition duration-200 hover:ring-zinc-300 dark:hover:ring-zinc-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+            <p
+                    data-th-if="${#fields.hasErrors('name')}"
+                    class="field-error mt-1.5 flex items-start gap-1.5 text-xs font-medium text-red-600 dark:text-red-400"
+            >
+              <svg
+                      class="mt-px h-3.5 w-3.5 shrink-0"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 8v4" />
+                <path d="M12 16h.01" />
+              </svg>
+              <span data-th-errors="*{name}"></span>
+            </p>
+          </div>
+
+          <!-- Email + Phone -->
+          <div class="grid gap-6 sm:grid-cols-2">
+            <div>
+              <label
+                      for="email"
+                      class="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+              >Email</label
+              >
+              <div class="field-wrap relative">
+                    <span
+                            class="field-icon pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-zinc-400 dark:text-zinc-500 transition-colors"
+                    >
+                      <svg
+                              class="h-4 w-4"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                      >
+                        <rect width="20" height="16" x="2" y="4" rx="2" />
+                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                      </svg>
+                    </span>
+                <input
+                        type="email"
+                        data-th-field="*{email}"
+                        data-th-errorclass="is-invalid"
+                        data-th-attr="aria-invalid=${#fields.hasErrors('email')}"
+                        autocomplete="off"
+                        placeholder="email@example.com"
+                        class="block w-full rounded-xl bg-white dark:bg-zinc-900 py-3 pl-11 pr-4 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 shadow-sm ring-1 ring-inset ring-zinc-200 dark:ring-zinc-700 transition duration-200 hover:ring-zinc-300 dark:hover:ring-zinc-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <p
+                      data-th-if="${#fields.hasErrors('email')}"
+                      class="field-error mt-1.5 flex items-start gap-1.5 text-xs font-medium text-red-600 dark:text-red-400"
+              >
+                <svg
+                        class="mt-px h-3.5 w-3.5 shrink-0"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 8v4" />
+                  <path d="M12 16h.01" />
+                </svg>
+                <span data-th-errors="*{email}"></span>
+              </p>
+            </div>
+
+            <div>
+              <label
+                      for="phoneNumber"
+                      class="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+              >Phone number</label
+              >
+              <div class="field-wrap relative">
+                    <span
+                            class="field-icon pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-zinc-400 dark:text-zinc-500 transition-colors"
+                    >
+                      <svg
+                              class="h-4 w-4"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                      >
+                        <path
+                                d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"
+                        />
+                      </svg>
+                    </span>
+                <input
+                        type="tel"
+                        data-th-field="*{phoneNumber}"
+                        data-th-errorclass="is-invalid"
+                        data-th-attr="aria-invalid=${#fields.hasErrors('phoneNumber')}"
+                        autocomplete="off"
+                        placeholder="+91 98765 43210"
+                        class="block w-full rounded-xl bg-white dark:bg-zinc-900 py-3 pl-11 pr-4 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 shadow-sm ring-1 ring-inset ring-zinc-200 dark:ring-zinc-700 transition duration-200 hover:ring-zinc-300 dark:hover:ring-zinc-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <p
+                      data-th-if="${#fields.hasErrors('phoneNumber')}"
+                      class="field-error mt-1.5 flex items-start gap-1.5 text-xs font-medium text-red-600 dark:text-red-400"
+              >
+                <svg
+                        class="mt-px h-3.5 w-3.5 shrink-0"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 8v4" />
+                  <path d="M12 16h.01" />
+                </svg>
+                <span data-th-errors="*{phoneNumber}"></span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Address -->
+          <div>
+            <label
+                    for="address"
+                    class="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+            >Address</label
+            >
+            <div class="field-wrap relative">
+                  <span
+                          class="field-icon pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-zinc-400 dark:text-zinc-500 transition-colors"
+                  >
+                    <svg
+                            class="h-4 w-4"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                    >
+                      <path
+                              d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"
+                      />
+                      <circle cx="12" cy="10" r="3" />
+                    </svg>
+                  </span>
+              <input
+                      type="text"
+                      data-th-field="*{address}"
+                      data-th-errorclass="is-invalid"
+                      data-th-attr="aria-invalid=${#fields.hasErrors('address')}"
+                      autocomplete="off"
+                      placeholder="Street, city, state, PIN"
+                      class="block w-full rounded-xl bg-white dark:bg-zinc-900 py-3 pl-11 pr-4 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 shadow-sm ring-1 ring-inset ring-zinc-200 dark:ring-zinc-700 transition duration-200 hover:ring-zinc-300 dark:hover:ring-zinc-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+            <p
+                    data-th-if="${#fields.hasErrors('address')}"
+                    class="field-error mt-1.5 flex items-start gap-1.5 text-xs font-medium text-red-600 dark:text-red-400"
+            >
+              <svg
+                      class="mt-px h-3.5 w-3.5 shrink-0"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 8v4" />
+                <path d="M12 16h.01" />
+              </svg>
+              <span data-th-errors="*{address}"></span>
+            </p>
+          </div>
+
+          <!-- Description -->
+          <div>
+            <label
+                    for="description"
+                    class="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+            >Description</label
+            >
+            <textarea
+                    data-th-field="*{description}"
+                    data-th-errorclass="is-invalid"
+                    data-th-attr="aria-invalid=${#fields.hasErrors('description')}"
+                    rows="4"
+                    placeholder="How you know them, what they do, anything worth remembering."
+                    class="block w-full resize-y rounded-xl bg-white dark:bg-zinc-900 px-4 py-3 text-sm leading-relaxed text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 shadow-sm ring-1 ring-inset ring-zinc-200 dark:ring-zinc-700 transition duration-200 hover:ring-zinc-300 dark:hover:ring-zinc-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            ></textarea>
+            <p
+                    data-th-if="${#fields.hasErrors('description')}"
+                    class="field-error mt-1.5 flex items-start gap-1.5 text-xs font-medium text-red-600 dark:text-red-400"
+            >
+              <svg
+                      class="mt-px h-3.5 w-3.5 shrink-0"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 8v4" />
+                <path d="M12 16h.01" />
+              </svg>
+              <span data-th-errors="*{description}"></span>
+            </p>
+          </div>
+
+          <!-- Website + LinkedIn -->
+          <div class="grid gap-6 sm:grid-cols-2">
+            <div>
+              <label
+                      for="websiteLink"
+                      class="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+              >Website</label
+              >
+              <div class="field-wrap relative">
+                    <span
+                            class="field-icon pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-zinc-400 dark:text-zinc-500 transition-colors"
+                    >
+                      <svg
+                              class="h-4 w-4"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                      >
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M2 12h20" />
+                        <path
+                                d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"
+                        />
+                      </svg>
+                    </span>
+                <input
+                        type="url"
+                        data-th-field="*{websiteLink}"
+                        data-th-errorclass="is-invalid"
+                        data-th-attr="aria-invalid=${#fields.hasErrors('websiteLink')}"
+                        autocomplete="off"
+                        placeholder="https://example.com"
+                        class="block w-full rounded-xl bg-white dark:bg-zinc-900 py-3 pl-11 pr-4 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 shadow-sm ring-1 ring-inset ring-zinc-200 dark:ring-zinc-700 transition duration-200 hover:ring-zinc-300 dark:hover:ring-zinc-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <p
+                      data-th-if="${#fields.hasErrors('websiteLink')}"
+                      class="field-error mt-1.5 flex items-start gap-1.5 text-xs font-medium text-red-600 dark:text-red-400"
+              >
+                <svg
+                        class="mt-px h-3.5 w-3.5 shrink-0"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 8v4" />
+                  <path d="M12 16h.01" />
+                </svg>
+                <span data-th-errors="*{websiteLink}"></span>
+              </p>
+            </div>
+
+            <div>
+              <label
+                      for="linkedInLink"
+                      class="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+              >LinkedIn</label
+              >
+              <div class="field-wrap relative">
+                    <span
+                            class="field-icon pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-zinc-400 dark:text-zinc-500 transition-colors"
+                    >
+                      <svg
+                              class="h-4 w-4"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                      >
+                        <path
+                                d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"
+                        />
+                        <rect width="4" height="12" x="2" y="9" />
+                        <circle cx="4" cy="4" r="2" />
+                      </svg>
+                    </span>
+                <input
+                        type="url"
+                        data-th-field="*{linkedInLink}"
+                        data-th-errorclass="is-invalid"
+                        data-th-attr="aria-invalid=${#fields.hasErrors('linkedInLink')}"
+                        autocomplete="off"
+                        placeholder="https://linkedin.com/in/username"
+                        class="block w-full rounded-xl bg-white dark:bg-zinc-900 py-3 pl-11 pr-4 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 shadow-sm ring-1 ring-inset ring-zinc-200 dark:ring-zinc-700 transition duration-200 hover:ring-zinc-300 dark:hover:ring-zinc-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <p
+                      data-th-if="${#fields.hasErrors('linkedInLink')}"
+                      class="field-error mt-1.5 flex items-start gap-1.5 text-xs font-medium text-red-600 dark:text-red-400"
+              >
+                <svg
+                        class="mt-px h-3.5 w-3.5 shrink-0"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 8v4" />
+                  <path d="M12 16h.01" />
+                </svg>
+                <span data-th-errors="*{linkedInLink}"></span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Favorite -->
+          <label
+                  class="flex cursor-pointer items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-rose-50 to-white dark:from-rose-500/10 dark:to-zinc-900 px-5 py-4 ring-1 ring-inset ring-rose-100 dark:ring-zinc-700 transition-colors hover:ring-rose-200 dark:hover:ring-zinc-600"
+          >
+                <span class="flex flex-col">
+                  <span
+                          class="text-sm font-medium text-zinc-800 dark:text-zinc-100"
+                  >Mark as favorite</span
+                  >
+                  <span class="text-xs text-zinc-500 dark:text-zinc-400"
+                  >Keep this contact easy to find.</span
+                  >
+                </span>
+
+            <input
+                    type="checkbox"
+                    id="favorite"
+                    data-th-field="*{favorite}"
+                    class="peer sr-only"
+            />
+            <span
+                    aria-hidden="true"
+                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white dark:bg-zinc-800 text-zinc-400 shadow-sm ring-1 ring-inset ring-zinc-200 dark:ring-zinc-600 transition-all duration-200 hover:text-rose-400 active:scale-90 peer-checked:bg-rose-500 peer-checked:text-white peer-checked:ring-rose-500 peer-checked:shadow-lg peer-checked:shadow-rose-500/30 peer-checked:*:scale-110 peer-checked:*:fill-current peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500 peer-focus-visible:ring-offset-2 dark:peer-focus-visible:ring-offset-zinc-900"
+            >
+                  <svg
+                          class="h-5 w-5 transition-transform duration-200"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                  >
+                    <path
+                            d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"
+                    />
+                  </svg>
+                </span>
+          </label>
+
+          <!-- Actions -->
+          <div
+                  class="flex flex-col-reverse gap-3 border-t border-zinc-100 dark:border-zinc-800 pt-6 sm:flex-row sm:items-center sm:justify-end"
+          >
+            <button
+                    type="reset"
+                    class="flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-medium text-zinc-600 dark:text-zinc-300 transition-colors duration-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            >
+              Reset
+            </button>
+
+            <button
+                    type="submit"
+                    class="group flex items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 py-2 pl-6 pr-2 text-sm font-medium text-white shadow-lg shadow-indigo-600/25 transition duration-200 hover:shadow-xl hover:shadow-indigo-600/35 hover:brightness-110 active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900"
+            >
+              Save contact
+              <span
+                      class="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 transition-transform duration-200 group-hover:translate-x-0.5"
+              >
+                    <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.4"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                    >
+                      <path d="M5 12l5 5L20 7" />
+                    </svg>
+                  </span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script th:inline="none">
+    (() => {
+      const form = document.querySelector("[data-contact-form]");
+      if (!form) return;
+      const fileInput = form.querySelector("[data-avatar-input]");
+      const img = form.querySelector("[data-avatar-img]");
+      let objectUrl = null;
+
+      const clearPreview = () => {
+        if (objectUrl) {
+          URL.revokeObjectURL(objectUrl);
+          objectUrl = null;
+        }
+        img.classList.add("hidden");
+        img.removeAttribute("src");
+      };
+
+      fileInput.addEventListener("change", () => {
+        const file = fileInput.files[0];
+        clearPreview();
+        if (!file) return;
+        objectUrl = URL.createObjectURL(file);
+        img.src = objectUrl;
+        img.classList.remove("hidden");
+      });
+
+      form.addEventListener("reset", () => {
+        clearPreview();
+      });
+
+      // Clear a field's invalid state as soon as the user edits it
+      form.querySelectorAll(".is-invalid").forEach((el) => {
+        el.addEventListener("input", () => {
+          el.classList.remove("is-invalid");
+          el.removeAttribute("aria-invalid");
+          const msg = el.closest("div")?.parentElement?.querySelector(
+            ".field-error"
+          );
+          if (msg) msg.remove();
+        });
+      });
+    })();
+  </script>
+</section>
+</body>
+</html>
