@@ -1,0 +1,229 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--/* Preview only: lets this file render when opened directly. Ignored when used as a fragment. */-->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+  </head>
+  <body>
+    <!--/*
+      Usage: <div th:replace="~{user/sidebar :: sidebar(${activeNav})}"></div>
+      Page content wrapper needs: class="md:ml-64"
+    */-->
+    <div
+      th:fragment="sidebar(active)"
+      th:with="activeCls='bg-white dark:bg-zinc-700 border border-zinc-200 dark:border-zinc-600 font-medium text-zinc-800 dark:text-zinc-100',
+               idleCls='border border-transparent text-zinc-500 dark:text-zinc-400 hover:bg-white/60 dark:hover:bg-zinc-700/50 hover:text-zinc-800 dark:hover:text-zinc-100',
+               picture=${loggedInUser != null ? loggedInUser.profilePic : null}"
+      data-sidebar
+    >
+      <style>
+        @import url("https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap");
+        [data-sidebar],
+        [data-sidebar] * {
+          font-family: "Geist", sans-serif;
+        }
+      </style>
+
+      <!-- Mobile backdrop -->
+      <div
+        data-sidebar-backdrop
+        class="hidden fixed inset-0 z-30 bg-zinc-950/40 backdrop-blur-sm md:hidden"
+      ></div>
+
+      <aside
+        id="app-sidebar"
+        data-sidebar-panel
+        aria-label="Sidebar"
+        class="fixed top-0 left-0 z-40 w-64 h-full -translate-x-full md:translate-x-0 transition-[transform,background-color] duration-300 flex flex-col bg-white dark:bg-zinc-900 border-r border-zinc-200 dark:border-zinc-800 shadow-sm dark:shadow-zinc-800/40 px-4 py-5"
+      >
+        <!-- Logo -->
+        <div class="flex items-center justify-between px-1">
+          <a
+            th:href="@{/home}"
+            href="#"
+            aria-label="Home"
+            class="flex items-center gap-2.5 text-zinc-900 dark:text-zinc-100"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="icon"
+              style="width: 2.5em; height: 2.5em; vertical-align: middle; fill: currentColor; overflow: hidden"
+              version="1.1"
+              viewBox="0 0 1024 1024"
+            >
+              <path d="M180.48 842l351.96-10-16.1-503-309.77 68.63L180.48 842z" fill="#9484FE" />
+              <path d="M876.89 891.37L410.5 880.65l21.09-634.96 413.73 85.97 31.56 559.71z m-435.4-40.02l403.61 9.28-28.44-504.29-356.27-74.03-18.9 569.04z" />
+              <path d="M642.568 490.859l1.842-29.943 115.502 7.104-1.842 29.944zM641.838 595.374l1.314-29.971 116.498 5.106-1.314 29.972zM622.958 698.908l1.131-29.98 135.504 5.112-1.13 29.978z" />
+              <path d="M262.76 474.006l79.503-4.11 1.55 29.96-79.504 4.11zM262.764 562.009l79.503-4.111 1.55 29.96-79.504 4.11z" fill="#FFFFFF" />
+            </svg>
+            <span class="text-xl font-semibold tracking-tight">Connect Hub</span>
+          </a>
+
+          <!-- Mobile close -->
+          <button
+            type="button"
+            data-sidebar-close
+            aria-label="Close sidebar"
+            class="md:hidden w-8 h-8 flex items-center justify-center rounded-full text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+          >
+            <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+              <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Links -->
+        <nav aria-label="Sidebar Navigation" class="mt-8 flex-1 overflow-y-auto">
+          <ul class="flex flex-col gap-1 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-3xl p-1.5">
+            <li>
+              <a
+                th:href="@{/user/dashboard}"
+                href="#"
+                th:classappend="${active == 'Dashboard'} ? ${activeCls} : ${idleCls}"
+                th:attr="aria-current=${active == 'Dashboard'} ? 'page' : null"
+                class="group flex items-center gap-3 px-4 py-2 rounded-full text-sm transition-colors"
+              >
+                <svg class="shrink-0 w-5 h-5 group-aria-[current=page]:text-indigo-600 dark:group-aria-[current=page]:text-indigo-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                  <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6.025A7.5 7.5 0 1 0 17.975 14H10V6.025Z" />
+                  <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.5 3c-.169 0-.334.014-.5.025V11h7.975c.011-.166.025-.331.025-.5A7.5 7.5 0 0 0 13.5 3Z" />
+                </svg>
+                <span class="flex-1 whitespace-nowrap">Dashboard</span>
+              </a>
+            </li>
+            <li>
+              <a
+                th:href="@{/user/profile}"
+                href="#"
+                th:classappend="${active == 'Profile'} ? ${activeCls} : ${idleCls}"
+                th:attr="aria-current=${active == 'Profile'} ? 'page' : null"
+                class="group flex items-center gap-3 px-4 py-2 rounded-full text-sm transition-colors"
+              >
+                <svg class="shrink-0 w-5 h-5 group-aria-[current=page]:text-indigo-600 dark:group-aria-[current=page]:text-indigo-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                  <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0H5Z" />
+                </svg>
+                <span class="flex-1 whitespace-nowrap">Profile</span>
+              </a>
+            </li>
+            <li>
+              <a
+                th:href="@{/user/contacts}"
+                href="#"
+                th:classappend="${active == 'Contacts'} ? ${activeCls} : ${idleCls}"
+                th:attr="aria-current=${active == 'Contacts'} ? 'page' : null"
+                class="group flex items-center gap-3 px-4 py-2 rounded-full text-sm transition-colors"
+              >
+                <svg class="shrink-0 w-5 h-5 group-aria-[current=page]:text-indigo-600 dark:group-aria-[current=page]:text-indigo-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                  <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M16 19h4a1 1 0 0 0 1-1v-1a3 3 0 0 0-3-3h-2m-2.236-4a3 3 0 1 0 0-4M3 18v-1a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Zm8-10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                </svg>
+                <span class="flex-1 whitespace-nowrap">Contacts</span>
+              </a>
+            </li>
+            <li>
+              <a
+                th:href="@{/user/contacts/add}"
+                href="#"
+                th:classappend="${active == 'Add Contact'} ? ${activeCls} : ${idleCls}"
+                th:attr="aria-current=${active == 'Add Contact'} ? 'page' : null"
+                class="group flex items-center gap-3 px-4 py-2 rounded-full text-sm transition-colors"
+              >
+                <svg class="shrink-0 w-5 h-5 group-aria-[current=page]:text-indigo-600 dark:group-aria-[current=page]:text-indigo-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                  <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12h4m-2 2v-4M4 18v-1a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Zm8-10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                </svg>
+                <span class="flex-1 whitespace-nowrap">Add Contact</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <!-- User info & Logout -->
+        <div class="mt-4 border-t border-zinc-200 dark:border-zinc-800 pt-4 flex flex-col gap-3">
+          <a
+            th:if="${loggedInUser != null}"
+            th:href="@{/user/profile}"
+            href="#"
+            class="flex items-center gap-3 px-2.5 py-2 rounded-2xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700/70 transition-colors"
+          >
+            <span
+              class="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-gradient-to-br from-violet-400 to-indigo-600 text-white text-sm font-semibold flex items-center justify-center"
+            >
+              <span th:text="${#strings.toUpperCase(#strings.substring(loggedInUser.name, 0, 1))}">U</span>
+              <img
+                th:if="${!#strings.isEmpty(picture)}"
+                th:src="${picture}"
+                alt=""
+                referrerpolicy="no-referrer"
+                onerror="this.remove()"
+                class="absolute inset-0 h-full w-full object-cover"
+              />
+            </span>
+            <span class="flex flex-col min-w-0">
+              <span
+                class="text-sm font-medium text-zinc-800 dark:text-zinc-100 truncate"
+                th:text="${loggedInUser.name}"
+                >User</span
+              >
+              <span
+                class="text-xs text-zinc-500 dark:text-zinc-400 truncate"
+                th:text="${loggedInUser.email}"
+                >user@example.com</span
+              >
+            </span>
+          </a>
+
+          <form th:action="@{/logout}" method="post">
+            <button
+              type="submit"
+              class="flex w-full items-center justify-between gap-2.5 bg-zinc-50 dark:bg-zinc-800 ring-1 ring-inset ring-zinc-200 dark:ring-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-red-50 dark:hover:bg-red-500/10 hover:ring-red-200 dark:hover:ring-red-500/40 hover:text-red-600 dark:hover:text-red-400 text-sm font-medium pl-5 pr-2 py-2 rounded-full transition-colors duration-200 cursor-pointer"
+            >
+              Logout
+              <span class="h-7 w-7 rounded-full bg-white dark:bg-zinc-700 ring-1 ring-inset ring-zinc-200 dark:ring-zinc-600 flex items-center justify-center">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+            </button>
+          </form>
+        </div>
+      </aside>
+
+      <script th:inline="none">
+        (() => {
+          const root = document.currentScript.parentElement;
+          const panel = root.querySelector("[data-sidebar-panel]");
+          const backdrop = root.querySelector("[data-sidebar-backdrop]");
+          const closeBtn = root.querySelector("[data-sidebar-close]");
+          if (!panel || !backdrop) return;
+
+          const setOpen = (open) => {
+            panel.classList.toggle("-translate-x-full", !open);
+            backdrop.classList.toggle("hidden", !open);
+            document
+              .querySelectorAll("[data-sidebar-open]")
+              .forEach((btn) => btn.setAttribute("aria-expanded", String(open)));
+            document.body.classList.toggle("overflow-hidden", open);
+          };
+
+          document.addEventListener("click", (e) => {
+            if (e.target.closest("[data-sidebar-open]")) {
+              setOpen(true);
+            }
+          });
+          closeBtn?.addEventListener("click", () => setOpen(false));
+          backdrop.addEventListener("click", () => setOpen(false));
+          document.addEventListener("keydown", (e) => e.key === "Escape" && setOpen(false));
+          window
+            .matchMedia("(min-width: 768px)")
+            .addEventListener("change", (e) => e.matches && setOpen(false));
+        })();
+      </script>
+    </div>
+  </body>
+</html>
