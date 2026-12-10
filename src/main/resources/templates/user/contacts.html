@@ -1,0 +1,758 @@
+<!doctype html>
+<html
+  lang="en"
+  xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{base :: parent(~{::content}, ~{::title}, 'Contacts')}"
+>
+  <head>
+    <title th:fragment="title">Your Contacts</title>
+  </head>
+
+  <body>
+    <section th:fragment="content">
+      <div
+        class="flex min-h-screen items-start justify-center bg-slate-50 dark:bg-zinc-950 bg-[radial-gradient(circle,#cbd5e1_1px,transparent_1px)] dark:bg-[radial-gradient(circle,#3f3f46_1px,transparent_1px)] px-4 py-10 text-slate-900 dark:text-zinc-100 antialiased [background-size:22px_22px] transition-colors duration-300 sm:px-6"
+      >
+        <main
+          class="w-full max-w-6xl rounded-2xl bg-white dark:bg-zinc-900 p-6 shadow-xl shadow-slate-200/60 dark:shadow-zinc-900/60 ring-1 ring-slate-200 dark:ring-zinc-700 sm:p-8 transition-colors duration-300"
+        >
+          <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div
+                class="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 ring-1 ring-inset ring-indigo-600/10 dark:bg-indigo-500/10 dark:text-indigo-400 dark:ring-indigo-400/20"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  class="h-6 w-6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z"
+                  />
+                </svg>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h1
+                    class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-zinc-50"
+                  >
+                    Contacts
+                  </h1>
+                  <span
+                    class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:bg-zinc-800 dark:text-zinc-300"
+                    th:text="${contacts != null ? contacts.totalElements : 0}"
+                    >0</span
+                  >
+                </div>
+                <p class="mt-0.5 text-sm text-slate-500 dark:text-zinc-400">
+                  Manage the people in your network.
+                </p>
+              </div>
+            </div>
+            <a
+              th:href="@{/user/contacts/add}"
+              href="#"
+              class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm shadow-indigo-600/30 transition hover:bg-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                class="h-4 w-4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              Add contact
+            </a>
+          </div>
+
+          <!-- Table card -->
+          <div
+            class="rounded-xl border border-slate-200 dark:border-zinc-700 overflow-hidden"
+          >
+            <!-- Toolbar -->
+            <div
+              class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-zinc-700 bg-slate-50/60 dark:bg-zinc-800/40 p-3"
+            >
+              <div></div>
+
+              <form
+                th:action="@{/user/contacts}"
+                method="get"
+                class="flex w-full sm:w-auto items-center gap-2"
+              >
+                <input
+                  type="hidden"
+                  name="size"
+                  th:value="${pageSize ?: (contacts != null ? contacts.size : 10)}"
+                />
+                <input
+                  type="hidden"
+                  name="sortBy"
+                  th:value="${sortBy ?: 'name'}"
+                />
+                <input
+                  type="hidden"
+                  name="direction"
+                  th:value="${direction ?: 'asc'}"
+                />
+                <div class="relative flex-1 sm:w-72">
+                  <label for="contact-search" class="sr-only"
+                    >Search contacts</label
+                  >
+                  <svg
+                    class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-zinc-500"
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-width="2"
+                      d="m21 21-3.5-3.5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z"
+                    />
+                  </svg>
+                  <input
+                    type="text"
+                    name="keyword"
+                    id="contact-search"
+                    th:value="${keyword}"
+                    placeholder="Search by name, email or phone"
+                    class="block w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 py-2 pl-9 pr-8 text-sm text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                  />
+                  <a
+                    th:if="${keyword != null and !#strings.isEmpty(keyword)}"
+                    th:href="@{/user/contacts(size=${pageSize ?: (contacts != null ? contacts.size : 10)}, sortBy=${sortBy ?: 'name'}, direction=${direction ?: 'asc'})}"
+                    aria-label="Clear search"
+                    title="Clear search"
+                    class="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 transition hover:text-slate-600 dark:text-zinc-500 dark:hover:text-zinc-300"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      class="h-4 w-4"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M6 18 18 6M6 6l12 12" />
+                    </svg>
+                  </a>
+                </div>
+                <button
+                  type="submit"
+                  class="rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+                >
+                  Search
+                </button>
+              </form>
+            </div>
+
+            <!-- Table -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead
+                  class="border-b border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800/60 text-slate-500 dark:text-zinc-400"
+                >
+                  <tr>
+                    <th scope="col" class="px-4 py-3 font-medium">Name</th>
+                    <th
+                      scope="col"
+                      class="hidden px-4 py-3 font-medium sm:table-cell"
+                    >
+                      Phone
+                    </th>
+                    <th scope="col" class="px-4 py-3 font-medium">Links</th>
+                    <th scope="col" class="px-4 py-3 text-center font-medium">
+                      Favorite
+                    </th>
+                    <th scope="col" class="px-4 py-3 text-right font-medium">
+                      Action
+                    </th>
+                  </tr>
+                </thead>
+                <tbody
+                  id="contacts-body"
+                  class="divide-y divide-slate-100 dark:divide-zinc-800"
+                >
+                  <tr
+                    data-th-each="c : ${contacts != null ? contacts.content : {}}"
+                    data-th-object="${c}"
+                    class="transition-colors hover:bg-slate-50 dark:hover:bg-zinc-800/50"
+                  >
+                    <td class="px-4 py-3">
+                      <div class="flex items-center gap-3">
+                        <img
+                          class="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-white dark:ring-zinc-800 shadow-sm"
+                          alt=""
+                          data-th-src="@{*{picture}}"
+                          onerror="
+                            this.onerror = null;
+                            this.src = '/images/defaultProfileImage.webp';
+                          "
+                        />
+                        <div class="min-w-0">
+                          <div
+                            class="truncate font-medium text-slate-900 dark:text-zinc-100"
+                            data-th-text="*{name}"
+                          >
+                            Neil Sims
+                          </div>
+                          <div
+                            class="truncate text-slate-500 dark:text-zinc-400"
+                            data-th-text="*{email}"
+                          >
+                            neil.sims@flowbite.com
+                          </div>
+                          <!-- Phone shown here only on small screens -->
+                          <a
+                            data-th-href="|tel:*{phoneNumber}|"
+                            class="mt-0.5 inline-flex items-center gap-1 text-xs text-slate-500 dark:text-zinc-400 sm:hidden"
+                          >
+                            <svg
+                              viewBox="0 0 24 24"
+                              class="h-3.5 w-3.5"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="1.5"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path
+                                d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z"
+                              />
+                            </svg>
+                            <span data-th-text="*{phoneNumber}"
+                              >+91 98765 43210</span
+                            >
+                          </a>
+                        </div>
+                      </div>
+                    </td>
+
+                    <!-- Phone -->
+                    <td
+                      class="hidden whitespace-nowrap px-4 py-3 sm:table-cell"
+                    >
+                      <a
+                        data-th-href="|tel:*{phoneNumber}|"
+                        class="inline-flex items-center gap-2 text-slate-600 transition hover:text-indigo-600 dark:text-zinc-300 dark:hover:text-indigo-400"
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          class="h-4 w-4 text-slate-400 dark:text-zinc-500"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z"
+                          />
+                        </svg>
+                        <span data-th-text="*{phoneNumber}"
+                          >+91 98765 43210</span
+                        >
+                      </a>
+                    </td>
+
+                    <!-- Links: website + linkedin -->
+                    <td class="px-4 py-3">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <a
+                          th:if="*{websiteLink != null and !#strings.isEmpty(websiteLink)}"
+                          data-th-href="*{websiteLink}"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-slate-700 ring-1 ring-inset ring-slate-200 transition hover:bg-slate-100 dark:text-zinc-200 dark:ring-zinc-700 dark:hover:bg-zinc-800"
+                        >
+                          <svg
+                            viewBox="0 0 24 24"
+                            class="h-3.5 w-3.5"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418"
+                            />
+                          </svg>
+                          Website
+                        </a>
+                        <a
+                          th:if="*{linkedInLink != null and !#strings.isEmpty(linkedInLink)}"
+                          data-th-href="*{linkedInLink}"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-sky-700 ring-1 ring-inset ring-sky-200 transition hover:bg-sky-50 dark:text-sky-400 dark:ring-sky-500/30 dark:hover:bg-sky-500/10"
+                        >
+                          <svg
+                            viewBox="0 0 24 24"
+                            class="h-3.5 w-3.5"
+                            fill="currentColor"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286ZM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125ZM7.119 20.452H3.555V9h3.564v11.452Z"
+                            />
+                          </svg>
+                          LinkedIn
+                        </a>
+                        <span
+                          th:if="*{(websiteLink == null or #strings.isEmpty(websiteLink)) and (linkedInLink == null or #strings.isEmpty(linkedInLink))}"
+                          class="text-slate-400 dark:text-zinc-600"
+                          >&mdash;</span
+                        >
+                      </div>
+                    </td>
+
+                    <!-- Favorite -->
+                    <td class="px-4 py-3 text-center">
+                      <svg
+                        th:if="*{favorite}"
+                        viewBox="0 0 24 24"
+                        class="mx-auto h-5 w-5 text-amber-400"
+                        fill="currentColor"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linejoin="round"
+                        role="img"
+                        aria-label="Favorite"
+                      >
+                        <title>Favorite</title>
+                        <path
+                          d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z"
+                        />
+                      </svg>
+                      <svg
+                        th:unless="*{favorite}"
+                        viewBox="0 0 24 24"
+                        class="mx-auto h-5 w-5 text-slate-300 dark:text-zinc-600"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linejoin="round"
+                        role="img"
+                        aria-label="Not a favorite"
+                      >
+                        <title>Not a favorite</title>
+                        <path
+                          d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z"
+                        />
+                      </svg>
+                    </td>
+
+                    <!-- Actions: view / edit / delete -->
+                    <td class="whitespace-nowrap px-4 py-3 text-right">
+                      <div class="inline-flex items-center gap-1">
+                        <!-- View -->
+                        <a
+                          th:href="@{/user/contacts/view/{id}(id=*{id})}"
+                          href="#"
+                          title="View"
+                          aria-label="View contact"
+                          class="rounded-md p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                        >
+                          <svg
+                            viewBox="0 0 24 24"
+                            class="h-5 w-5"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z"
+                            />
+                            <path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                          </svg>
+                        </a>
+                        <!-- Edit -->
+                        <button
+                          type="button"
+                          title="Edit"
+                          aria-label="Edit contact"
+                          data-modal-target="editUserModal"
+                          data-modal-toggle="editUserModal"
+                          data-th-data-id="*{id}"
+                          data-th-data-name="*{name}"
+                          data-th-data-email="*{email}"
+                          data-th-data-phone="*{phoneNumber}"
+                          data-th-data-website="*{websiteLink}"
+                          data-th-data-linkedin="*{linkedInLink}"
+                          data-th-data-favorite="*{favorite}"
+                          class="edit-btn rounded-md p-1.5 text-indigo-600 transition hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-indigo-400 dark:hover:bg-indigo-500/10"
+                        >
+                          <svg
+                            viewBox="0 0 24 24"
+                            class="h-5 w-5"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10"
+                            />
+                          </svg>
+                        </button>
+                        <!-- Delete -->
+                        <a
+                          th:href="@{/user/contacts/delete/{id}(id=*{id})}"
+                          href="#"
+                          title="Delete"
+                          aria-label="Delete contact"
+                          onclick="return confirm('Delete this contact?');"
+                          class="rounded-md p-1.5 text-red-600 transition hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:text-red-400 dark:hover:bg-red-500/10"
+                        >
+                          <svg
+                            viewBox="0 0 24 24"
+                            class="h-5 w-5"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"
+                            />
+                          </svg>
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <p
+                th:if="${(contacts == null or contacts.empty) and keyword != null and !#strings.isEmpty(keyword)}"
+                class="px-4 py-10 text-center text-sm text-slate-500 dark:text-zinc-400"
+              >
+                No contacts match "<span
+                  class="font-medium text-slate-700 dark:text-zinc-200"
+                  th:text="${keyword}"
+                ></span
+                >".
+                <a
+                  th:href="@{/user/contacts(size=${pageSize ?: (contacts != null ? contacts.size : 10)}, sortBy=${sortBy ?: 'name'}, direction=${direction ?: 'asc'})}"
+                  class="ml-1 font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400"
+                  >Clear search</a
+                >
+              </p>
+              <p
+                th:if="${(contacts == null or contacts.empty) and (keyword == null or #strings.isEmpty(keyword))}"
+                class="px-4 py-10 text-center text-sm text-slate-500 dark:text-zinc-400"
+              >
+                No contacts yet. Add your first contact to get started.
+              </p>
+            </div>
+          </div>
+          <nav
+            th:if="${contacts != null and contacts.totalPages > 0}"
+            aria-label="Pagination"
+            class="mt-4 flex flex-wrap items-center justify-between gap-3"
+            id="pagination-container"
+          >
+            <p class="text-sm text-slate-500 dark:text-zinc-400">
+              Showing
+              <span
+                class="font-medium text-slate-900 dark:text-zinc-100"
+                th:text="${contacts.number * contacts.size + 1}"
+                >1</span
+              >
+              to
+              <span
+                class="font-medium text-slate-900 dark:text-zinc-100"
+                th:text="${contacts.number * contacts.size + contacts.numberOfElements}"
+                >5</span
+              >
+              of
+              <span
+                class="font-medium text-slate-900 dark:text-zinc-100"
+                th:text="${contacts.totalElements}"
+                >10</span
+              >
+              contacts
+            </p>
+            <div class="flex items-center space-x-1">
+              <a
+                th:if="${contacts.hasPrevious()}"
+                th:href="@{/user/contacts(page=${contacts.number - 1}, size=${pageSize ?: contacts.size}, sortBy=${sortBy ?: 'name'}, direction=${direction ?: 'asc'}, keyword=${#strings.isEmpty(keyword) ? null : keyword})}"
+                class="rounded-md border border-slate-300 dark:border-zinc-700 py-2 px-3 text-center text-sm transition-all shadow-sm hover:shadow-lg text-slate-600 dark:text-zinc-300 hover:text-white hover:bg-slate-800 dark:hover:bg-zinc-700 hover:border-slate-800 dark:hover:border-zinc-600 focus:text-white focus:bg-slate-800 focus:border-slate-800"
+              >
+                Prev
+              </a>
+              <button
+                th:unless="${contacts.hasPrevious()}"
+                type="button"
+                disabled
+                class="rounded-md border border-slate-300 dark:border-zinc-700 py-2 px-3 text-center text-sm text-slate-600 dark:text-zinc-400 pointer-events-none opacity-50"
+              >
+                Prev
+              </button>
+
+              <th:block
+                th:each="pageItem : ${pageNumbers != null ? pageNumbers : #numbers.sequence(0, contacts.totalPages - 1)}"
+              >
+                <span
+                  th:if="${pageItem == null}"
+                  aria-hidden="true"
+                  class="px-2 py-2 text-sm text-slate-400 dark:text-zinc-500 select-none"
+                  >&hellip;</span
+                >
+                <a
+                  th:if="${pageItem != null}"
+                  th:href="@{/user/contacts(page=${pageItem}, size=${pageSize ?: contacts.size}, sortBy=${sortBy ?: 'name'}, direction=${direction ?: 'asc'}, keyword=${#strings.isEmpty(keyword) ? null : keyword})}"
+                  th:text="${pageItem + 1}"
+                  th:attr="aria-current=${pageItem == contacts.number} ? 'page' : null"
+                  th:classappend="${pageItem == contacts.number}
+                    ? 'bg-indigo-600 text-white border-transparent shadow-md hover:bg-indigo-500'
+                    : 'border-slate-300 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 shadow-sm hover:shadow-lg hover:text-white hover:bg-slate-800 dark:hover:bg-zinc-700 hover:border-slate-800 dark:hover:border-zinc-600'"
+                  class="min-w-9 rounded-md border py-2 px-3 text-center text-sm font-medium transition-all"
+                  >1</a
+                >
+              </th:block>
+
+              <a
+                th:if="${contacts.hasNext()}"
+                th:href="@{/user/contacts(page=${contacts.number + 1}, size=${pageSize ?: contacts.size}, sortBy=${sortBy ?: 'name'}, direction=${direction ?: 'asc'}, keyword=${#strings.isEmpty(keyword) ? null : keyword})}"
+                class="rounded-md border border-slate-300 dark:border-zinc-700 py-2 px-3 text-center text-sm transition-all shadow-sm hover:shadow-lg text-slate-600 dark:text-zinc-300 hover:text-white hover:bg-slate-800 dark:hover:bg-zinc-700 hover:border-slate-800 dark:hover:border-zinc-600 focus:text-white focus:bg-slate-800 focus:border-slate-800"
+              >
+                Next
+              </a>
+              <button
+                th:unless="${contacts.hasNext()}"
+                type="button"
+                disabled
+                class="rounded-md border border-slate-300 dark:border-zinc-700 py-2 px-3 text-center text-sm text-slate-600 dark:text-zinc-400 pointer-events-none opacity-50"
+              >
+                Next
+              </button>
+            </div>
+          </nav>
+
+          <div
+            th:if="${unnacessery}"
+            class="mt-6 inline-flex items-center gap-2 rounded-full bg-emerald-50 dark:bg-emerald-900/30 px-3 py-1 text-sm font-medium text-emerald-700 dark:text-emerald-400 ring-1 ring-inset ring-emerald-600/20"
+          >
+            <span
+              class="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500"
+            ></span>
+            <p data-th-text="${unnacessery}"></p>
+          </div>
+        </main>
+
+        <!-- Edit modal (Flowbite) -->
+        <div
+          id="editUserModal"
+          tabindex="-1"
+          aria-hidden="true"
+          class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full"
+        >
+          <div class="relative p-4 w-full max-w-md max-h-full">
+            <div
+              class="relative rounded-2xl bg-white dark:bg-zinc-900 shadow-2xl ring-1 ring-slate-200 dark:ring-zinc-700 p-5 md:p-6"
+            >
+              <div
+                class="flex items-center justify-between border-b border-slate-200 dark:border-zinc-700 pb-4"
+              >
+                <h3
+                  class="text-lg font-semibold text-slate-900 dark:text-zinc-50"
+                >
+                  Edit contact
+                </h3>
+                <button
+                  type="button"
+                  class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800"
+                  data-modal-hide="editUserModal"
+                >
+                  <svg
+                    class="h-5 w-5"
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M6 18 17.94 6M18 18 6.06 6"
+                    />
+                  </svg>
+                  <span class="sr-only">Close</span>
+                </button>
+              </div>
+
+              <form action="#">
+                <input type="hidden" name="id" id="edit-id" />
+                <div class="grid grid-cols-2 gap-4 py-5">
+                  <div class="col-span-2">
+                    <label
+                      for="edit-name"
+                      class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-zinc-300"
+                      >Name</label
+                    >
+                    <input
+                      type="text"
+                      name="name"
+                      id="edit-name"
+                      placeholder="Bonnie Green"
+                      required
+                      class="block w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2.5 text-sm text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                    />
+                  </div>
+                  <div class="col-span-2 sm:col-span-1">
+                    <label
+                      for="edit-email"
+                      class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-zinc-300"
+                      >Email</label
+                    >
+                    <input
+                      type="email"
+                      name="email"
+                      id="edit-email"
+                      placeholder="bonnie@example.com"
+                      required
+                      class="block w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2.5 text-sm text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                    />
+                  </div>
+                  <div class="col-span-2 sm:col-span-1">
+                    <label
+                      for="edit-phone"
+                      class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-zinc-300"
+                      >Phone</label
+                    >
+                    <input
+                      type="tel"
+                      name="phoneNumber"
+                      id="edit-phone"
+                      placeholder="+91 98765 43210"
+                      class="block w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2.5 text-sm text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                    />
+                  </div>
+                  <div class="col-span-2">
+                    <label
+                      for="edit-website"
+                      class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-zinc-300"
+                      >Website</label
+                    >
+                    <input
+                      type="url"
+                      name="websiteLink"
+                      id="edit-website"
+                      placeholder="https://example.com"
+                      class="block w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2.5 text-sm text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                    />
+                  </div>
+                  <div class="col-span-2">
+                    <label
+                      for="edit-linkedin"
+                      class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-zinc-300"
+                      >LinkedIn</label
+                    >
+                    <input
+                      type="url"
+                      name="linkedInLink"
+                      id="edit-linkedin"
+                      placeholder="https://linkedin.com/in/username"
+                      class="block w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2.5 text-sm text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                    />
+                  </div>
+                  <div class="col-span-2">
+                    <label
+                      class="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-700 dark:text-zinc-300"
+                    >
+                      <input
+                        type="checkbox"
+                        name="favorite"
+                        id="edit-favorite"
+                        class="h-4 w-4 rounded border-slate-300 text-amber-500 focus:ring-amber-400 dark:border-zinc-600 dark:bg-zinc-800"
+                      />
+                      Mark as favorite
+                    </label>
+                  </div>
+                </div>
+                <div
+                  class="flex items-center gap-3 border-t border-slate-200 dark:border-zinc-700 pt-5"
+                >
+                  <button
+                    type="submit"
+                    class="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+                  >
+                    Save changes
+                  </button>
+                  <button
+                    type="button"
+                    data-modal-hide="editUserModal"
+                    class="rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-zinc-200 transition hover:bg-slate-50 dark:hover:bg-zinc-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <script>
+          (function () {
+            var rows = document.querySelectorAll("#contacts-body tr");
+            var selectAll = document.getElementById("select-all");
+
+            // Select all (visible rows only)
+            if (selectAll) {
+              selectAll.addEventListener("change", function () {
+                rows.forEach(function (row) {
+                  if (row.classList.contains("hidden")) return;
+                  var cb = row.querySelector(".row-check");
+                  if (cb) cb.checked = selectAll.checked;
+                });
+              });
+            }
+
+            // Fill edit modal from the clicked row's data attributes
+            document.querySelectorAll(".edit-btn").forEach(function (btn) {
+              btn.addEventListener("click", function () {
+                var d = btn.dataset;
+                document.getElementById("edit-id").value = d.id || "";
+                document.getElementById("edit-name").value = d.name || "";
+                document.getElementById("edit-email").value = d.email || "";
+                document.getElementById("edit-phone").value = d.phone || "";
+                document.getElementById("edit-website").value = d.website || "";
+                document.getElementById("edit-linkedin").value =
+                  d.linkedin || "";
+                document.getElementById("edit-favorite").checked =
+                  d.favorite === "true";
+              });
+            });
+          })();
+        </script>
+      </div>
+    </section>
+  </body>
+</html>
