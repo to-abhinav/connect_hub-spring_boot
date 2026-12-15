@@ -8,6 +8,7 @@
     : type.name() == 'blue'    ? 'bg-blue-50 border-blue-200 text-blue-800'
     :                     'bg-green-50 border-green-200 text-green-800'
   }"
+  data-th-attr="data-timer=*{timer}"
   class="flex items-start gap-3 px-4 py-3 mb-5 text-sm border rounded-xl"
   role="alert"
 >
@@ -109,5 +110,17 @@
       <path d="M18 6 6 18M6 6l12 12" />
     </svg>
   </button>
+  <script data-th-if="*{timer}">
+    (() => {
+      const alertBox = document.currentScript?.closest('[role="alert"]');
+      if (!alertBox) return;
+      setTimeout(() => {
+        if (!alertBox.isConnected) return;
+        alertBox.style.transition = 'opacity 0.3s ease';
+        alertBox.style.opacity = '0';
+        setTimeout(() => alertBox.remove(), 300);
+      }, 5000);
+    })();
+  </script>
   <th:block th:text="${@sessionHelper.removeMessage()}" ></th:block>
 </div>
