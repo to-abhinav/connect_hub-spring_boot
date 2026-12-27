@@ -6,7 +6,6 @@ import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.core.user.DefaultOAuth2User;
@@ -28,31 +27,34 @@ public class OAuthAuthenticationSuccessHandler implements AuthenticationSuccessH
 
     Logger logger = LoggerFactory.getLogger(OAuthAuthenticationSuccessHandler.class);
 
-    @Autowired
-    private UserRepo userRepo;
+    private final UserRepo userRepo;
+
+    OAuthAuthenticationSuccessHandler(UserRepo userRepo) {
+        this.userRepo = userRepo;
+    }
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
             Authentication authentication) throws IOException, ServletException {
-        logger.info("OAuthAuthenticationSuccessHandler");
+        // logger.info("OAuthAuthenticationSuccessHandler");
 
         var oAuth2AuthenticationToken = (OAuth2AuthenticationToken) authentication;
 
         String clientId = oAuth2AuthenticationToken.getAuthorizedClientRegistrationId();
 
-        System.out.println("sout:" + clientId);
-        logger.info(clientId);
+        // System.out.println("sout:" + clientId);
+        // logger.info(clientId);
 
         var oauth2user = (DefaultOAuth2User) authentication.getPrincipal();
         // login with google
         if (clientId.equalsIgnoreCase("google")) {
 
-            logger.info(oauth2user.getName());
-            oauth2user.getAttributes().forEach((key, value) -> {
-                logger.info("{}=>{}", key, value);
-            });
+            // logger.info(oauth2user.getName());
+            // oauth2user.getAttributes().forEach((key, value) -> {
+            //     logger.info("{}=>{}", key, value);
+            // });
 
-            logger.info(oauth2user.getAuthorities().toString());
+            // logger.info(oauth2user.getAuthorities().toString());
 
             String email = oauth2user.getAttribute("email").toString();
             String name = oauth2user.getAttribute("name").toString();
