@@ -4,17 +4,19 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.connect.hub.entities.Contact;
 import com.connect.hub.entities.User;
@@ -32,14 +34,17 @@ import jakarta.validation.Valid;
 @Controller
 @RequestMapping("/user/contacts")
 public class ContactController {
-    @Autowired
-    private ContactService contactService;
+    private final ContactService contactService;
 
-    @Autowired
-    private UserServices userServices;
+    private final UserServices userServices;
 
-    @Autowired
-    private ImageService imageService;
+    private final ImageService imageService;
+
+    ContactController(ContactService contactService, UserServices userServices, ImageService imageService) {
+        this.contactService = contactService;
+        this.userServices = userServices;
+        this.imageService = imageService;
+    }
 
     @RequestMapping("/add")
     public String addContactPage(Model model) {
@@ -71,14 +76,7 @@ public class ContactController {
             contact.setCloudinaryImagePublicId(fileName);
 
         }
-        contact.setName(contactForm.getName());
-        contact.setEmail(contactForm.getEmail());
-        contact.setPhoneNumber(contactForm.getPhoneNumber());
-        contact.setFavorite(contactForm.isFavorite());
-        contact.setAddress(contactForm.getAddress());
-        contact.setDescription(contactForm.getDescription());
-        contact.setLinkedInLink(contactForm.getLinkedInLink());
-        contact.setWebsiteLink(contactForm.getWebsiteLink());
+        populateContactFromForm(contactForm, contact);
         contact.setUser(user);
 
         Contact savedContact = contactService.save(contact);
@@ -135,8 +133,6 @@ public class ContactController {
         return contactService.searchByUser(user, keyword, page, size, sortBy, direction);
     }
 
-  
-    
     static List<Integer> buildPageNumbers(int currentPage, int totalPages) {
         List<Integer> pages = new ArrayList<>();
         if (totalPages <= 0) {
@@ -175,6 +171,104 @@ public class ContactController {
         return pages;
     }
 
-    //serach handler
-    
+    // serach handler
+
+    @RequestMapping(value = "/delete/{id}", method = RequestMethod.GET)
+    public String requestMethodName(@PathVariable String id, HttpSession session) {
+        System.out.println("*********PARAM********* " + id);
+        Contact contact = contactService.getContactById(id);
+        String name = contact.getName();
+        contactService.deleteContact(id);
+        Message message = Message.builder().title("Deleted!").content("Contact " + name + " deleted successfully")
+                .type(MessageEnum.green).timer(true).build();
+        session.setAttribute("message", message);
+        return "redirect:/user/contacts";
+
+    }
+
+    @RequestMapping(value = "/update/{id}", method = RequestMethod.GET)
+    public String showUpdateContactPage(@PathVariable String id, Model model, Authentication authentication) {
+        Contact contact = getOwnedContact(id, authentication);
+
+        ContactForm form = new ContactForm();
+        form.setName(contact.getName());
+        form.setEmail(contact.getEmail());
+        form.setPhoneNumber(contact.getPhoneNumber());
+        form.setAddress(contact.getAddress());
+        form.setDescription(contact.getDescription());
+        form.setFavorite(contact.isFavorite());
+        form.setWebsiteLink(contact.getWebsiteLink());
+        form.setLinkedInLink(contact.getLinkedInLink());
+
+        model.addAttribute("contactForm", form);
+        model.addAttribute("contactId", id);
+        model.addAttribute("contactPicture", contact.getPicture());
+
+        return "user/updateContact";
+    }
+
+    @RequestMapping(value = "/update/{id}", method = RequestMethod.POST)
+    public String updateContact(@PathVariable String id,
+            @Valid @ModelAttribute ContactForm contactForm,
+            BindingResult result,
+            Model model,
+            Authentication authentication,
+            HttpSession session) {
+        Contact existingContact = getOwnedContact(id, authentication);
+
+        if (result.hasErrors()) {
+            model.addAttribute("contactId", id);
+            model.addAttribute("contactPicture", existingContact.getPicture());
+            return "user/updateContact";
+        }
+
+        Contact contactUpdates = new Contact();
+        contactUpdates.setId(id);
+        populateContactFromForm(contactForm, contactUpdates);
+
+        MultipartFile contactImage = contactForm.getContactImage();
+        if (contactImage != null && !contactImage.isEmpty()) {
+            String fileName = UUID.randomUUID().toString();
+            String imageUrl = imageService.uploadImage(contactImage, fileName);
+            if (imageUrl != null) {
+                contactUpdates.setPicture(imageUrl);
+                contactUpdates.setCloudinaryImagePublicId(fileName);
+            }
+        }
+
+        contactService.update(contactUpdates);
+
+        Message message = Message.builder()
+                .title("Contact Updated")
+                .content("Contact " + contactForm.getName() + " updated successfully!")
+                .type(MessageEnum.green)
+                .timer(true)
+                .build();
+        session.setAttribute("message", message);
+
+        return "redirect:/user/contacts";
+    }
+
+    private Contact getOwnedContact(String id, Authentication authentication) {
+        Contact contact = contactService.getContactById(id);
+        String email = GetEmailHelper.getEmailOfLoggedInUser(authentication);
+        User loggedInUser = userServices.getUserByEmail(email);
+        if (loggedInUser == null || contact.getUser() == null
+                || !loggedInUser.getUserId().equals(contact.getUser().getUserId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You do not have permission to access this contact");
+        }
+        return contact;
+    }
+
+    private void populateContactFromForm(ContactForm contactForm, Contact contact) {
+        contact.setName(contactForm.getName());
+        contact.setEmail(contactForm.getEmail());
+        contact.setPhoneNumber(contactForm.getPhoneNumber());
+        contact.setFavorite(contactForm.isFavorite());
+        contact.setAddress(contactForm.getAddress());
+        contact.setDescription(contactForm.getDescription());
+        contact.setLinkedInLink(contactForm.getLinkedInLink());
+        contact.setWebsiteLink(contactForm.getWebsiteLink());
+    }
+
 }
